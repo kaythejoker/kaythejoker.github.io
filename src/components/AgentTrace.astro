@@ -1,0 +1,253 @@
+---
+import type { Content } from '../data/content';
+interface Props { t: Content }
+const { t } = Astro.props;
+const tr = t.trace;
+// Illustrative numbers, accumulated per step for the counters.
+const metrics = [
+  { calls: 0, tokens: 0, ms: 0 },
+  { calls: 1, tokens: 410, ms: 380 },
+  { calls: 2, tokens: 1920, ms: 1140 },
+  { calls: 2, tokens: 1920, ms: 1290 },
+  { calls: 3, tokens: 3480, ms: 1980 },
+  { calls: 3, tokens: 3480, ms: 2110 },
+  { calls: 3, tokens: 3480, ms: 2160 },
+  { calls: 4, tokens: 5260, ms: 3040 },
+];
+---
+
+<figure class="trace card" data-trace data-metrics={JSON.stringify(metrics)} aria-label={tr.title}>
+  <div class="bar">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono name">agent.run()</span>
+    <button class="replay mono" type="button" data-replay>{tr.replay}</button>
+  </div>
+  <ol class="steps">
+    {
+      tr.steps.map((s, i) => (
+        <li class={`step ${s.kind}`} data-step={i}>
+          {s.meta && <span class="meta mono">{s.meta}</span>}
+          <span class={s.kind === 'user' || s.kind === 'agent' ? 'msg' : 'mono line'}>{s.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="meters mono" aria-live="off">
+    <div><b data-m="calls">0</b><span>{tr.labels.calls}</span></div>
+    <div><b data-m="tokens">0</b><span>{tr.labels.tokens}</span></div>
+    <div><b data-m="cost">$0.0000</b><span>{tr.labels.cost}</span></div>
+    <div><b data-m="ms">0 ms</b><span>{tr.labels.latency}</span></div>
+  </div>
+  <figcaption>{tr.caption}</figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-trace]')) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const metrics: { calls: number; tokens: number; ms: number }[] = JSON.parse(root.dataset.metrics || '[]');
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-m="${k}"]`)!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [];
+
+    const paint = (i: number) => {
+      const m = metrics[i];
+      out('calls').textContent = String(m.calls);
+      out('tokens').textContent = m.tokens.toLocaleString('en-US');
+      // blended illustrative price: $0.6 per 1M tokens
+      out('cost').textContent = '$' + ((m.tokens / 1e6) * 0.6).toFixed(4);
+      out('ms').textContent = m.ms.toLocaleString('en-US') + ' ms';
+    };
+
+    const run = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      steps.forEach((s) => s.classList.remove('on'));
+      paint(0);
+      if (reduce) {
+        steps.forEach((s) => s.classList.add('on'));
+        paint(steps.length - 1);
+        return;
+      }
+      let t = 250;
+      steps.forEach((s, i) => {
+        const delay = s.classList.contains('result') ? 520 : s.classList.contains('agent') ? 900 : 760;
+        t += delay;
+        timers.push(window.setTimeout(() => { s.classList.add('on'); paint(i); }, t));
+      });
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { run(); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(root);
+    root.querySelector('[data-replay]')?.addEventListener('click', run);
+  }
+</script>
+
+<style>
+  .trace {
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .lights {
+    display: flex;
+    gap: 6px;
+  }
+  .lights i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-2);
+  }
+  .name {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .replay {
+    margin-left: auto;
+    font-size: 12px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), border-color 160ms ease;
+  }
+  .replay:active {
+    transform: scale(0.95);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 18px 18px 6px;
+    display: grid;
+    gap: 9px;
+    min-height: 420px;
+    align-content: start;
+  }
+  .step {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+    transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out), filter 360ms var(--ease-out);
+    display: grid;
+    gap: 4px;
+  }
+  .step:global(.on) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .meta {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .line {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .tool .line {
+    border-left: 3px solid var(--accent);
+    color: var(--ink);
+  }
+  .tool .meta {
+    color: var(--accent);
+  }
+  .result .line {
+    background: transparent;
+    border-style: dashed;
+  }
+  .route .line {
+    border-left: 3px solid var(--line-2);
+  }
+  .guard .line {
+    border-left: 3px solid var(--ok);
+  }
+  .guard .meta {
+    color: var(--ok);
+  }
+  .msg {
+    padding: 10px 13px;
+    border-radius: 14px;
+    max-width: 88%;
+    line-height: 1.45;
+  }
+  .user .msg {
+    justify-self: end;
+    background: var(--ink);
+    color: var(--bg);
+    border-bottom-right-radius: 4px;
+  }
+  .user {
+    justify-items: end;
+  }
+  .agent .msg {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+  }
+  .meters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+  }
+  .meters div {
+    padding: 10px 14px;
+    display: grid;
+    gap: 2px;
+  }
+  .meters div + div {
+    border-left: 1px solid var(--line);
+  }
+  .meters b {
+    font-weight: 500;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meters span {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  figcaption {
+    padding: 10px 14px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 520px) {
+    .meters {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .meters div:nth-child(3) {
+      border-left: 0;
+    }
+    .meters div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+    .steps {
+      min-height: 0;
+    }
+  }
+</style>

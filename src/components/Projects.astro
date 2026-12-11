@@ -1,0 +1,151 @@
+---
+import type { Content, Lang } from '../data/content';
+import { links } from '../data/content';
+import { projects } from '../data/projects';
+interface Props { t: Content; lang: Lang }
+const { t, lang } = Astro.props;
+const p = t.projects;
+---
+
+<section id="projects">
+  <div class="wrap">
+    <div class="head">
+      <div class="section-head reveal">
+        <span class="eyebrow">{p.eyebrow}</span>
+        <h2>{p.title}</h2>
+        <p>{p.lead}</p>
+      </div>
+      <a class="btn reveal" href={links.github} target="_blank" rel="noopener">{p.all} ↗</a>
+    </div>
+
+    <div class="grid">
+      {
+        projects.map((pr, i) => (
+          <article class="proj card reveal" style={`transition-delay:${(i % 3) * 60}ms`}>
+            <div class="top">
+              <span class="kind mono">{pr.kind[lang]}</span>
+              <span class="lang mono">{pr.lang}</span>
+            </div>
+            <h3>{typeof pr.name === 'string' ? pr.name : pr.name[lang]}</h3>
+            <p>{pr.text[lang]}</p>
+            {pr.highlights && (
+              <ul>{pr.highlights[lang].map((h) => <li>{h}</li>)}</ul>
+            )}
+            <div class="chips">{pr.stack.map((s) => <span class="chip">{s}</span>)}</div>
+            <div class="links">
+              {pr.repo && (
+                <a href={pr.repo} target="_blank" rel="noopener">{p.code} ↗</a>
+              )}
+              {pr.live && (
+                <a href={pr.live} target="_blank" rel="noopener">{p.live} ↗</a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+  }
+  .head .btn {
+    margin-bottom: 48px;
+    flex: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .proj {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition-property: opacity, transform, border-color;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .proj:hover {
+      border-color: var(--line-2);
+    }
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .kind {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .lang {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  h3 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--ink-2);
+    font-size: 14px;
+    display: grid;
+    gap: 4px;
+  }
+  ul li::marker {
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .links {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .links a {
+    text-decoration: none;
+    color: var(--accent);
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .head {
+      display: block;
+    }
+    .head .btn {
+      margin: -24px 0 28px;
+    }
+  }
+</style>

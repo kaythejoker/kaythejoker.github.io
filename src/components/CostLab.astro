@@ -1,0 +1,298 @@
+---
+import type { Content, Lang } from '../data/content';
+interface Props { t: Content; lang: Lang }
+const { t, lang } = Astro.props;
+const l = t.lab;
+const fields = [
+  { k: 'conversations', v: 30000, min: 100, max: 200000, step: 100 },
+  { k: 'messages', v: 6, min: 1, max: 40, step: 1 },
+  { k: 'calls', v: 3, min: 1, max: 10, step: 1 },
+  { k: 'input', v: 3500, min: 200, max: 30000, step: 100 },
+  { k: 'output', v: 250, min: 20, max: 4000, step: 10 },
+] as const;
+---
+
+<section id="lab">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">{l.eyebrow}</span>
+      <h2>{l.title}</h2>
+      <p>{l.lead}</p>
+    </div>
+
+    <div class="lab card reveal" data-lab data-locale={lang === 'pt' ? 'pt-BR' : 'en-US'}>
+      <div class="inputs">
+        {
+          fields.map((f) => (
+            <label class="field">
+              <span class="row">
+                <span>{l.fields[f.k]}</span>
+                <output class="mono" data-out={f.k}>{f.v}</output>
+              </span>
+              <input type="range" name={f.k} min={f.min} max={f.max} step={f.step} value={f.v} />
+            </label>
+          ))
+        }
+        <div class="prices">
+          <div class="presets" role="group">
+            <button type="button" class="preset on" data-preset="small">{l.presets.small}</button>
+            <button type="button" class="preset" data-preset="large">{l.presets.large}</button>
+          </div>
+          <label class="num">
+            <span>{l.fields.priceIn}</span>
+            <input class="mono" type="number" name="priceIn" value="0.15" min="0" step="0.01" />
+          </label>
+          <label class="num">
+            <span>{l.fields.priceOut}</span>
+            <input class="mono" type="number" name="priceOut" value="0.60" min="0" step="0.01" />
+          </label>
+          <p class="note">{l.note}</p>
+        </div>
+      </div>
+
+      <div class="result">
+        <p class="formula mono">
+          {lang === 'pt' ? 'custo = chamadas' : 'cost = calls'} × (tokens<sub>in</sub> × {lang === 'pt' ? 'preço' : 'price'}<sub>in</sub> + tokens<sub>out</sub> × {lang === 'pt' ? 'preço' : 'price'}<sub>out</sub>)
+        </p>
+        <div class="big">
+          <div>
+            <b class="mono" data-r="conv">—</b>
+            <span>{l.result.perConversation}</span>
+          </div>
+          <div>
+            <b class="mono" data-r="month">—</b>
+            <span>{l.result.perMonth}</span>
+          </div>
+        </div>
+        <div class="split" aria-hidden="true">
+          <i class="in" data-r="barIn"></i>
+        </div>
+        <p class="share"><b class="mono" data-r="share">—</b> {l.result.share}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const PRESETS = { small: [0.15, 0.6], large: [3, 15] } as const;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lab]')) {
+    const locale = root.dataset.locale || 'en-US';
+    const num = (n: string) => Number(root.querySelector<HTMLInputElement>(`[name="${n}"]`)!.value);
+    const fmtInt = new Intl.NumberFormat(locale);
+    const money = (v: number, d: number) =>
+      new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+    const r = (k: string) => root.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+    const update = () => {
+      for (const o of root.querySelectorAll<HTMLOutputElement>('[data-out]')) {
+        o.textContent = fmtInt.format(num(o.dataset.out!));
+      }
+      const calls = num('messages') * num('calls');
+      const inCost = (calls * num('input') * num('priceIn')) / 1e6;
+      const outCost = (calls * num('output') * num('priceOut')) / 1e6;
+      const conv = inCost + outCost;
+      const month = conv * num('conversations');
+      r('conv').textContent = money(conv, conv < 0.1 ? 4 : 2);
+      r('month').textContent = money(month, month < 100 ? 2 : 0);
+      const share = conv > 0 ? inCost / conv : 0;
+      r('share').textContent = Math.round(share * 100) + '%';
+      r('barIn').style.transform = `scaleX(${share})`;
+    };
+
+    root.addEventListener('input', update);
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+      b.addEventListener('click', () => {
+        const [pi, po] = PRESETS[b.dataset.preset as keyof typeof PRESETS];
+        root.querySelector<HTMLInputElement>('[name="priceIn"]')!.value = String(pi);
+        root.querySelector<HTMLInputElement>('[name="priceOut"]')!.value = po.toFixed(2);
+        root.querySelectorAll('[data-preset]').forEach((x) => x.classList.toggle('on', x === b));
+        update();
+      });
+    }
+    update();
+  }
+</script>
+
+<style>
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .inputs {
+    padding: 32px;
+    display: grid;
+    gap: 22px;
+  }
+  .field {
+    display: grid;
+    gap: 10px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row output {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    outline-offset: 6px;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    cursor: grab;
+    transition: transform 160ms var(--ease-out);
+  }
+  input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+    cursor: grabbing;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+  }
+  .prices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+  .presets {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    gap: 6px;
+    padding-top: 14px;
+  }
+  .preset {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 13px/1 var(--sans);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+  }
+  .preset:active {
+    transform: scale(0.96);
+  }
+  .preset.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .num {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .num input {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .result {
+    padding: 32px;
+    background: var(--ink);
+    color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .formula {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    opacity: 0.7;
+  }
+  .big {
+    display: grid;
+    gap: 22px;
+  }
+  .big div {
+    display: grid;
+    gap: 4px;
+  }
+  .big b {
+    font-size: clamp(34px, 4.6vw, 52px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .big span {
+    font-size: 13px;
+    opacity: 0.65;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .split {
+    margin-top: auto;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .split i {
+    display: block;
+    height: 100%;
+    background: var(--accent-2);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out);
+  }
+  .share {
+    margin: -12px 0 0;
+    font-size: 14px;
+    opacity: 0.8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .result {
+      background: var(--bg-2);
+      color: var(--ink);
+    }
+  }
+  :global(:root[data-theme='dark']) .result {
+    background: var(--bg-2);
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .inputs,
+    .result {
+      padding: 24px;
+    }
+  }
+</style>

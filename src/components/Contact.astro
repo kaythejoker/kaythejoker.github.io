@@ -1,0 +1,105 @@
+---
+import type { Content, Lang } from '../data/content';
+import { links } from '../data/content';
+interface Props { t: Content; lang: Lang }
+const { t, lang } = Astro.props;
+const c = t.contact;
+---
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="box card reveal">
+      <span class="eyebrow">{c.eyebrow}</span>
+      <h2>{c.title}</h2>
+      <p>{c.lead}</p>
+      <div class="mail">
+        <a class="addr mono" href={`mailto:${links.email}`}>{links.email}</a>
+        <button class="btn" type="button" data-copy={links.email} data-done={c.copied}>{c.copy}</button>
+      </div>
+      <div class="row">
+        <a class="btn primary" href={links.cv[lang]} download>{t.hero.cta.cv}</a>
+        <a class="btn" href={links.linkedin} target="_blank" rel="noopener me">LinkedIn</a>
+        <a class="btn" href={links.github} target="_blank" rel="noopener me">GitHub</a>
+      </div>
+    </div>
+  </div>
+  <footer class="wrap foot">
+    <span>© 2026 Kayky Almeida · Belo Horizonte, Brasil</span>
+    <a href="https://github.com/kaythejoker/kaythejoker.github.io">{t.footer}</a>
+  </footer>
+</section>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = b.dataset.done!;
+        setTimeout(() => (b.textContent = label), 1600);
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    padding-bottom: 40px;
+  }
+  .box {
+    padding: clamp(28px, 6vw, 72px);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 520px;
+    color: var(--ink-2);
+    font-size: 18px;
+  }
+  .mail {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .addr {
+    font-size: clamp(15px, 2.4vw, 20px);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-2);
+    padding-bottom: 2px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .foot {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .foot a {
+    text-decoration: none;
+  }
+  .foot a:hover {
+    color: var(--ink);
+  }
+</style>

@@ -6,6 +6,10 @@ const { d } = Astro.props;
 
 <svg class="arch" viewBox="0 0 640 300" role="img" aria-label="Architecture: channel, webhook, orchestration, model router, tools, RAG, guardrails, observability">
   <defs>
+    <linearGradient id="llmgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f5bff" />
+      <stop offset="1" stop-color="#7a3cff" />
+    </linearGradient>
     <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 8 4 0 8z" fill="currentColor" />
     </marker>
@@ -67,7 +71,7 @@ const { d } = Astro.props;
     font-family: var(--mono);
   }
   .node rect {
-    fill: var(--bg);
+    fill: var(--card);
     stroke: var(--line-2);
     stroke-width: 1.2;
   }
@@ -86,11 +90,11 @@ const { d } = Astro.props;
     stroke: var(--accent);
   }
   .node.llm rect {
-    fill: var(--ink);
-    stroke: var(--ink);
+    fill: url(#llmgrad);
+    stroke: none;
   }
   .node.llm text {
-    fill: var(--bg);
+    fill: #fff;
   }
   .node.ok rect {
     stroke: var(--ok);
@@ -105,7 +109,7 @@ const { d } = Astro.props;
     font-size: 11px;
   }
   .flow {
-    stroke: var(--accent);
+    stroke: #3fd0ff;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 10 900;

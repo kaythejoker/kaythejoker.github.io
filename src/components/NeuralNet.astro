@@ -1,0 +1,247 @@
+---
+// Hero visual: a layered network of points that assembles on load.
+// Signals run forward through the layers like an inference pass; the pointer pushes
+// nearby nodes and links to them. Pauses off-screen and when the tab is hidden;
+// draws a still frame with "reduce motion".
+interface Props { chips: string[] }
+const { chips } = Astro.props;
+---
+
+<div class="net" data-net>
+  <canvas aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+  {chips.map((c, i) => <span class={`float f${i}`}>{c}</span>)}
+</div>
+
+<script>
+  type Node = { x: number; y: number; hx: number; hy: number; sx: number; sy: number; layer: number; ph: number; r: number; flash: number };
+  type Sig = { a: Node; b: Node; t: number; v: number };
+
+  const BLUE = [47, 91, 255];
+  const VIOLET = [122, 60, 255];
+  const CYAN = [63, 208, 255];
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const ease = (t: number) => 1 - Math.pow(1 - t, 4);
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-net]')) {
+    const cv = root.querySelector('canvas')!;
+    const ctx = cv.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1;
+    let nodes: Node[] = [];
+    let layers: Node[][] = [];
+    let dust: Node[] = [];
+    let sigs: Sig[] = [];
+    let t0 = performance.now();
+    let raf = 0, running = false, visible = true;
+    const mouse = { x: -1e4, y: -1e4, on: false };
+
+    const build = () => {
+      const r = root.getBoundingClientRect();
+      W = r.width; H = r.height;
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const small = W < 520;
+      const sizes = small ? [3, 5, 6, 5, 3] : [4, 7, 9, 7, 4];
+      const padX = W * 0.1, padY = H * 0.14;
+      nodes = []; layers = [];
+      sizes.forEach((n, li) => {
+        const x = padX + ((W - padX * 2) * li) / (sizes.length - 1);
+        const span = (H - padY * 2) * (0.45 + 0.55 * (n / Math.max(...sizes)));
+        const col: Node[] = [];
+        for (let i = 0; i < n; i++) {
+          const y = H / 2 - span / 2 + (n === 1 ? span / 2 : (span * i) / (n - 1));
+          const node: Node = {
+            x: 0, y: 0, hx: x, hy: y,
+            sx: Math.random() * W, sy: Math.random() * H,
+            layer: li, ph: Math.random() * Math.PI * 2, r: li === 0 || li === sizes.length - 1 ? 4.2 : 3.4, flash: 0,
+          };
+          col.push(node); nodes.push(node);
+        }
+        layers.push(col);
+      });
+      dust = [];
+      const nd = small ? 26 : 54;
+      for (let i = 0; i < nd; i++) {
+        const hx = Math.random() * W, hy = Math.random() * H;
+        dust.push({ x: hx, y: hy, hx, hy, sx: hx, sy: hy, layer: -1, ph: Math.random() * 6.28, r: 1.2 + Math.random() * 1.1, flash: 0 });
+      }
+      sigs = [];
+    };
+
+    const spawn = () => {
+      const li = Math.floor(Math.random() * (layers.length - 1));
+      const a = layers[li][Math.floor(Math.random() * layers[li].length)];
+      const b = layers[li + 1][Math.floor(Math.random() * layers[li + 1].length)];
+      sigs.push({ a, b, t: 0, v: 0.9 + Math.random() * 0.7 });
+    };
+
+    const frame = (now: number) => {
+      const el = (now - t0) / 1000;
+      const k = reduce ? 1 : ease(Math.min(1, el / 1.8));
+      ctx.clearRect(0, 0, W, H);
+      const cardColor = getComputedStyle(root).getPropertyValue('--card').trim() || '#fff';
+
+      // positions
+      for (const n of [...nodes, ...dust]) {
+        const wob = reduce ? 0 : 1;
+        let x = n.sx + (n.hx - n.sx) * k + Math.sin(el * 0.7 + n.ph) * 4 * wob;
+        let y = n.sy + (n.hy - n.sy) * k + Math.cos(el * 0.6 + n.ph) * 4 * wob;
+        if (n.layer === -1) { x = n.hx + Math.sin(el * 0.25 + n.ph) * 14 * wob; y = n.hy + Math.cos(el * 0.2 + n.ph) * 10 * wob; }
+        if (mouse.on) {
+          const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 120 && d > 0.1) { const f = (1 - d / 120) * 22; x += (dx / d) * f; y += (dy / d) * f; }
+        }
+        n.x = x; n.y = y;
+      }
+
+      // dust links
+      ctx.lineWidth = 1;
+      for (let i = 0; i < dust.length; i++) {
+        const a = dust[i];
+        for (let j = i + 1; j < dust.length; j++) {
+          const b = dust[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 90) { ctx.strokeStyle = rgba(BLUE, 0.1 * (1 - d / 90)); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+      }
+
+      // layer edges
+      for (let li = 0; li < layers.length - 1; li++) {
+        const c = mix(BLUE, VIOLET, li / (layers.length - 2));
+        for (const a of layers[li]) for (const b of layers[li + 1]) {
+          ctx.strokeStyle = rgba(c, 0.13 * k);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+
+      // pointer links
+      if (mouse.on) {
+        for (const n of nodes) {
+          const d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          if (d < 170) {
+            ctx.strokeStyle = rgba(CYAN, 0.5 * (1 - d / 170));
+            ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(n.x, n.y); ctx.stroke();
+          }
+        }
+      }
+
+      // signals
+      if (!reduce && k > 0.9 && Math.random() < 0.22 && sigs.length < 40) spawn();
+      for (let i = sigs.length - 1; i >= 0; i--) {
+        const s = sigs[i];
+        s.t += 0.016 * s.v;
+        if (s.t >= 1) { s.b.flash = 1; sigs.splice(i, 1); if (Math.random() < 0.55 && s.b.layer < layers.length - 1) { const nb = layers[s.b.layer + 1]; sigs.push({ a: s.b, b: nb[Math.floor(Math.random() * nb.length)], t: 0, v: s.v }); } continue; }
+        const x = s.a.x + (s.b.x - s.a.x) * s.t, y = s.a.y + (s.b.y - s.a.y) * s.t;
+        const tail = Math.max(0, s.t - 0.18);
+        const tx = s.a.x + (s.b.x - s.a.x) * tail, ty = s.a.y + (s.b.y - s.a.y) * tail;
+        const g = ctx.createLinearGradient(tx, ty, x, y);
+        g.addColorStop(0, rgba(CYAN, 0)); g.addColorStop(1, rgba(CYAN, 0.9));
+        ctx.strokeStyle = g; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.fillStyle = rgba(CYAN, 1);
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.283); ctx.fill();
+      }
+
+      // nodes
+      for (const n of dust) { ctx.fillStyle = rgba(BLUE, 0.28); ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.283); ctx.fill(); }
+      for (const n of nodes) {
+        const c = mix(BLUE, VIOLET, n.layer / (layers.length - 1));
+        if (n.flash > 0.02) {
+          ctx.fillStyle = rgba(CYAN, 0.22 * n.flash);
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 10 * n.flash, 0, 6.283); ctx.fill();
+          n.flash *= 0.92;
+        }
+        ctx.fillStyle = cardColor;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 2.2, 0, 6.283); ctx.fill();
+        ctx.fillStyle = rgba(c, 1);
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.283); ctx.fill();
+      }
+
+      if (running) raf = requestAnimationFrame(frame);
+    };
+
+    const start = () => { if (!running && visible && !reduce) { running = true; raf = requestAnimationFrame(frame); } };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+    build();
+    if (reduce) frame(performance.now());
+    new ResizeObserver(() => { build(); if (reduce) frame(performance.now()); }).observe(root);
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    root.addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true; });
+    root.addEventListener('pointerleave', () => { mouse.on = false; });
+    start();
+  }
+</script>
+
+<style>
+  .net {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.08;
+    touch-action: pan-y;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .glow {
+    position: absolute;
+    inset: 18% 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(90, 72, 255, 0.16), transparent);
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .float {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+    font: 500 12.5px/1 var(--mono);
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    animation: pop 700ms var(--ease-out) forwards, bob 6s ease-in-out infinite;
+  }
+  .float::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--grad);
+  }
+  .f0 { top: 7%; left: 4%; animation-delay: 1.5s, 2.2s; }
+  .f1 { top: 46%; right: -2%; animation-delay: 1.7s, 3.1s; }
+  .f2 { bottom: 6%; left: 18%; animation-delay: 1.9s, 2.6s; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .float { animation: none; opacity: 1; }
+  }
+  @media (max-width: 520px) {
+    .net { aspect-ratio: 1.3; }
+    .f1 { right: 0; }
+  }
+</style>

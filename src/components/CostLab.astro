@@ -12,7 +12,7 @@ const fields = [
 ] as const;
 ---
 
-<section id="lab">
+<section id="lab" class="alt">
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">{l.eyebrow}</span>
@@ -56,11 +56,11 @@ const fields = [
         </p>
         <div class="big">
           <div>
-            <b class="mono" data-r="conv">—</b>
+            <b class="mono num" data-r="conv">—</b>
             <span>{l.result.perConversation}</span>
           </div>
           <div>
-            <b class="mono" data-r="month">—</b>
+            <b class="mono num" data-r="month">—</b>
             <span>{l.result.perMonth}</span>
           </div>
         </div>
@@ -116,6 +116,7 @@ const fields = [
 <style>
   .lab {
     display: grid;
+    background: var(--bg);
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     overflow: hidden;
   }
@@ -197,9 +198,9 @@ const fields = [
     transform: scale(0.96);
   }
   .preset.on {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
+    background: var(--grad);
+    border-color: transparent;
+    color: #fff;
   }
   .num {
     display: grid;
@@ -223,9 +224,13 @@ const fields = [
     color: var(--muted);
   }
   .result {
+    position: relative;
     padding: 32px;
-    background: var(--ink);
-    color: var(--bg);
+    background:
+      radial-gradient(70% 60% at 90% 0%, rgba(122, 60, 255, 0.35), transparent 70%),
+      radial-gradient(60% 50% at 0% 100%, rgba(47, 91, 255, 0.3), transparent 70%),
+      #0a0b14;
+    color: #f4f4f7;
     display: flex;
     flex-direction: column;
     gap: 26px;
@@ -267,7 +272,7 @@ const fields = [
   .split i {
     display: block;
     height: 100%;
-    background: var(--accent-2);
+    background: linear-gradient(90deg, #3fd0ff, #7c9bff, #b48bff);
     transform-origin: left;
     transition: transform 240ms var(--ease-out);
   }
@@ -275,16 +280,6 @@ const fields = [
     margin: -12px 0 0;
     font-size: 14px;
     opacity: 0.8;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .result {
-      background: var(--bg-2);
-      color: var(--ink);
-    }
-  }
-  :global(:root[data-theme='dark']) .result {
-    background: var(--bg-2);
-    color: var(--ink);
   }
   @media (max-width: 900px) {
     .lab {
@@ -294,5 +289,11 @@ const fields = [
     .result {
       padding: 24px;
     }
+  }
+  .num {
+    background: linear-gradient(90deg, #fff, #c5d2ff 60%, #b48bff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 </style>

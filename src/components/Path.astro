@@ -126,11 +126,11 @@ const w = t.writing;
   .timeline::before {
     content: '';
     position: absolute;
-    left: 5px;
+    left: 5.5px;
     top: 10px;
     bottom: 10px;
     width: 1px;
-    background: var(--line);
+    background: linear-gradient(var(--blue), var(--violet) 30%, var(--line) 60%);
   }
   .timeline li {
     position: relative;
@@ -140,17 +140,16 @@ const w = t.writing;
     content: '';
     position: absolute;
     left: 0;
-    top: 7px;
-    width: 11px;
-    height: 11px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: var(--bg);
-    border: 1.5px solid var(--line-2);
+    background: var(--card);
+    box-shadow: 0 0 0 2px var(--line-2);
   }
   .timeline li.now::before {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    background: var(--card);
+    box-shadow: 0 0 0 3px var(--blue), 0 0 0 7px var(--accent-soft);
   }
   .when {
     font-size: 12.5px;

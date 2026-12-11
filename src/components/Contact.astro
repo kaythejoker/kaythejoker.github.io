@@ -10,7 +10,7 @@ const c = t.contact;
   <div class="wrap">
     <div class="box card reveal">
       <span class="eyebrow">{c.eyebrow}</span>
-      <h2>{c.title}</h2>
+      <h2><span class="grad-light">{c.title}</span></h2>
       <p>{c.lead}</p>
       <div class="mail">
         <a class="addr mono" href={`mailto:${links.email}`}>{links.email}</a>
@@ -47,11 +47,36 @@ const c = t.contact;
     padding-bottom: 40px;
   }
   .box {
-    padding: clamp(28px, 6vw, 72px);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(32px, 7vw, 88px);
     text-align: center;
     display: grid;
     justify-items: center;
-    gap: 16px;
+    gap: 18px;
+    color: #f4f4f7;
+    background:
+      radial-gradient(50% 70% at 15% 0%, rgba(47, 91, 255, 0.45), transparent 70%),
+      radial-gradient(50% 70% at 85% 100%, rgba(122, 60, 255, 0.45), transparent 70%),
+      #0a0b14;
+  }
+  .box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000, transparent 80%);
+    pointer-events: none;
+  }
+  .box > * {
+    position: relative;
+  }
+  .box .eyebrow {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    color: #c5c8d8;
+    justify-self: center;
   }
   h2 {
     margin: 0;
@@ -63,7 +88,7 @@ const c = t.contact;
   p {
     margin: 0;
     max-width: 520px;
-    color: var(--ink-2);
+    color: #b4b7c8;
     font-size: 18px;
   }
   .mail {
@@ -77,8 +102,14 @@ const c = t.contact;
   .addr {
     font-size: clamp(15px, 2.4vw, 20px);
     text-decoration: none;
-    border-bottom: 1px solid var(--line-2);
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
     padding-bottom: 2px;
+  }
+  .box .btn:not(.primary) {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    color: #fff;
   }
   .row {
     display: flex;
@@ -101,5 +132,15 @@ const c = t.contact;
   }
   .foot a:hover {
     color: var(--ink);
+  }
+
+  .grad-light {
+    background: linear-gradient(90deg, #fff 20%, #c5d2ff 60%, #b48bff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .box :global(.card) {
+    box-shadow: none;
   }
 </style>

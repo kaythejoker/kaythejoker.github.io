@@ -16,7 +16,7 @@ const pt = {
     description:
       'Engenheiro de IA Pleno. Agentes de IA, RAG e LLMs em produção: mais de 30 mil conversas por mês. TypeScript, Python, Supabase e n8n.',
   },
-  nav: { work: 'Trabalho', lab: 'Ao vivo', projects: 'Projetos', how: 'Como trabalho', path: 'Trajetória', contact: 'Contato', switch: 'EN', switchHref: '/en/' },
+  nav: { agent: 'O agente', work: 'Trabalho', lab: 'Custo', projects: 'Projetos', path: 'Trajetória', contact: 'Contato', switch: 'EN', switchHref: '/en/' },
   hero: {
     status: 'Aberto a vagas de AI Engineer · BH ou remoto',
     hi: 'Kayky Almeida',
@@ -24,6 +24,7 @@ const pt = {
     lead:
       'Engenheiro de IA Pleno na IA Sem Limites, responsável técnico pelo setor de novos produtos de IA. Desenho a arquitetura, escolho o modelo para cada caso, escrevo o código e cuido de qualidade, custo e latência depois que está no ar.',
     cta: { cv: 'Baixar currículo', contact: 'Falar comigo' },
+    chips: ['tool_call()', 'RAG · pgvector', '30k+ conversas/mês'],
   },
   stats: [
     { value: '30k+', label: 'conversas por mês passam pelos agentes que construo e mantenho' },
@@ -32,6 +33,14 @@ const pt = {
     { value: 'NASA', label: 'Space Apps Challenge 2023, Global Nominee' },
   ],
   trace: {
+    eyebrow: 'Por dentro',
+    lead: 'O que acontece entre o cliente mandar uma mensagem e o agente responder. Cada passo é uma decisão de engenharia: qual modelo, qual ferramenta, de onde vem o dado e o que é checado antes de responder.',
+    points: [
+      { k: 'Roteamento', v: 'Modelo pequeno para classificar; o grande só onde a resposta chega no cliente.' },
+      { k: 'Ferramentas', v: 'O modelo pede, o código valida a entrada e a saída.' },
+      { k: 'RAG', v: 'A resposta sai da base do negócio, não da memória do modelo.' },
+      { k: 'Guardrail', v: 'Uma checagem antes de qualquer coisa chegar no cliente.' },
+    ],
     title: 'Uma mensagem, por dentro do agente',
     caption: 'Exemplo fictício. É o mesmo desenho dos agentes que construo: ferramentas validadas, RAG e uma checagem antes da resposta sair.',
     replay: 'Repetir',
@@ -211,7 +220,7 @@ const en: Content = {
     description:
       'Mid-level AI Engineer. AI agents, RAG and LLMs in production: 30,000+ conversations a month. TypeScript, Python, Supabase and n8n.',
   },
-  nav: { work: 'Work', lab: 'Live', projects: 'Projects', how: 'How I work', path: 'Path', contact: 'Contact', switch: 'PT', switchHref: '/' },
+  nav: { agent: 'The agent', work: 'Work', lab: 'Cost', projects: 'Projects', path: 'Path', contact: 'Contact', switch: 'PT', switchHref: '/' },
   hero: {
     status: 'Open to AI Engineer roles · Remote',
     hi: 'Kayky Almeida',
@@ -219,6 +228,7 @@ const en: Content = {
     lead:
       'Mid-level AI Engineer at IA Sem Limites, technical owner of the new AI products area. I design the architecture, pick the model for each use case, write the code and own quality, cost and latency once it ships.',
     cta: { cv: 'Download CV', contact: 'Get in touch' },
+    chips: ['tool_call()', 'RAG · pgvector', '30k+ conversations/mo'],
   },
   stats: [
     { value: '30k+', label: 'conversations a month go through the agents I build and maintain' },
@@ -227,6 +237,14 @@ const en: Content = {
     { value: 'NASA', label: 'Space Apps Challenge 2023, Global Nominee' },
   ],
   trace: {
+    eyebrow: 'Inside',
+    lead: 'What happens between a customer sending a message and the agent replying. Every step is an engineering decision: which model, which tool, where the data comes from and what gets checked before answering.',
+    points: [
+      { k: 'Routing', v: 'A small model classifies; the large one only where the answer reaches the customer.' },
+      { k: 'Tools', v: 'The model asks, the code validates input and output.' },
+      { k: 'RAG', v: 'The answer comes from business data, not from the model’s memory.' },
+      { k: 'Guardrail', v: 'A check before anything reaches the customer.' },
+    ],
     title: 'One message, inside the agent',
     caption: 'Fictional example. Same design as the agents I build: validated tools, RAG and a check before the answer goes out.',
     replay: 'Replay',

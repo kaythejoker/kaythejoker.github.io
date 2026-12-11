@@ -1,23 +1,24 @@
 ---
 import type { Content, Lang } from '../data/content';
 import { links } from '../data/content';
-import AgentTrace from './AgentTrace.astro';
+import NeuralNet from './NeuralNet.astro';
 interface Props { t: Content; lang: Lang }
 const { t, lang } = Astro.props;
 ---
 
 <div class="hero" id="top">
+  <div class="bgfx" aria-hidden="true"></div>
   <div class="wrap grid">
     <div class="copy">
-      <p class="status mono"><span class="pulse" aria-hidden="true"></span>{t.hero.status}</p>
+      <p class="status"><span class="pulse" aria-hidden="true"></span>{t.hero.status}</p>
       <h1>
         <span class="l1">{t.hero.title[0]}</span>
-        <span class="l2">{t.hero.title[1]}</span>
+        <span class="l2 grad">{t.hero.title[1]}</span>
       </h1>
       <p class="lead">{t.hero.lead}</p>
       <div class="cta">
         <a class="btn primary" href={links.cv[lang]} download>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M3 13.5h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M3 13.5h10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           {t.hero.cta.cv}
         </a>
         <a class="btn" href="#contact">{t.hero.cta.contact}</a>
@@ -30,16 +31,16 @@ const { t, lang } = Astro.props;
       </div>
     </div>
     <div class="side">
-      <AgentTrace t={t} />
+      <NeuralNet chips={t.hero.chips} />
     </div>
   </div>
 
   <div class="wrap">
     <dl class="stats">
       {
-        t.stats.map((s) => (
-          <div class="stat">
-            <dt class="mono">{s.value}</dt>
+        t.stats.map((s, i) => (
+          <div class="stat reveal" style={`transition-delay:${i * 70}ms`}>
+            <dt><span class="grad">{s.value}</span></dt>
             <dd>{s.label}</dd>
           </div>
         ))
@@ -50,24 +51,40 @@ const { t, lang } = Astro.props;
 
 <style>
   .hero {
-    padding: 56px 0 88px;
+    position: relative;
+    padding: 40px 0 110px;
+    overflow: hidden;
+  }
+  .bgfx {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 900px;
+    background:
+      radial-gradient(40% 50% at 75% 35%, rgba(122, 60, 255, 0.1), transparent 70%),
+      radial-gradient(35% 45% at 60% 20%, rgba(47, 91, 255, 0.1), transparent 70%),
+      radial-gradient(30% 40% at 90% 60%, rgba(63, 208, 255, 0.08), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
   }
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 56px;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 40px;
     align-items: center;
+    min-height: min(680px, calc(100svh - 160px));
   }
   .status {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 28px;
-    padding: 6px 12px 6px 10px;
-    border: 1px solid var(--line);
+    margin: 0 0 30px;
+    height: 34px;
+    padding: 0 14px 0 12px;
     border-radius: 999px;
     background: var(--card);
-    font-size: 12.5px;
+    box-shadow: var(--ring);
+    font-size: 13.5px;
+    font-weight: 500;
     color: var(--ink-2);
   }
   .pulse {
@@ -87,100 +104,106 @@ const { t, lang } = Astro.props;
   }
   @keyframes ping {
     0% { transform: scale(1); opacity: 0.6; }
-    80%, 100% { transform: scale(2.6); opacity: 0; }
+    80%, 100% { transform: scale(2.8); opacity: 0; }
   }
   h1 {
     margin: 0;
-    font-size: clamp(40px, 6.2vw, 74px);
-    line-height: 1;
+    font-size: clamp(42px, 5.6vw, 72px);
+    line-height: 1.02;
     letter-spacing: -0.045em;
     font-weight: 600;
+    text-wrap: balance;
   }
   h1 span {
     display: block;
     opacity: 0;
-    transform: translateY(14px);
-    animation: rise 800ms var(--ease-out) forwards;
+    transform: translateY(16px);
+    filter: blur(6px);
+    animation: rise 900ms var(--ease-out) forwards;
   }
-  .l2 {
-    color: var(--accent);
-    animation-delay: 90ms !important;
+  h1 .l2 {
+    animation-delay: 110ms;
+    padding-bottom: 0.06em;
   }
   @keyframes rise {
-    to { opacity: 1; transform: none; }
+    to { opacity: 1; transform: none; filter: none; }
   }
   .lead {
-    margin: 28px 0 0;
-    max-width: 540px;
-    font-size: 18.5px;
+    margin: 26px 0 0;
+    max-width: 560px;
+    font-size: 19px;
+    line-height: 1.6;
     color: var(--ink-2);
     text-wrap: pretty;
     opacity: 0;
-    animation: rise 800ms var(--ease-out) 180ms forwards;
+    animation: rise 900ms var(--ease-out) 220ms forwards;
   }
   .cta {
-    margin-top: 34px;
+    margin-top: 36px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     opacity: 0;
-    animation: rise 800ms var(--ease-out) 260ms forwards;
+    animation: rise 900ms var(--ease-out) 320ms forwards;
   }
   .icon {
-    width: 44px;
-    height: 44px;
+    width: 50px;
+    height: 50px;
     display: inline-grid;
     place-items: center;
-    border-radius: 50%;
-    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--ring);
     color: var(--ink-2);
-    transition: transform 160ms var(--ease-out), color 160ms ease, border-color 160ms ease;
+    transition: transform 160ms var(--ease-out), color 160ms ease, box-shadow 200ms ease;
   }
   .icon:active {
     transform: scale(0.95);
   }
   @media (hover: hover) and (pointer: fine) {
     .icon:hover {
-      color: var(--ink);
-      border-color: var(--ink-2);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px var(--line-2), 0 8px 20px -12px rgba(10, 11, 20, 0.25);
     }
   }
   .side {
     opacity: 0;
-    animation: rise 900ms var(--ease-out) 200ms forwards;
+    animation: fade 1200ms var(--ease-out) 150ms forwards;
+  }
+  @keyframes fade {
+    to { opacity: 1; }
   }
   .stats {
-    margin: 80px 0 0;
+    margin: 40px 0 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
   }
   .stat {
-    padding: 26px 24px 26px 0;
-  }
-  .stat + .stat {
-    padding-left: 24px;
-    border-left: 1px solid var(--line);
+    padding: 26px 24px;
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
   }
   .stat dt {
-    font-size: 34px;
-    letter-spacing: -0.04em;
-    font-weight: 500;
-    line-height: 1.1;
+    font-size: 40px;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+    line-height: 1.05;
   }
   .stat dd {
-    margin: 8px 0 0;
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.45;
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
   }
   @media (prefers-reduced-motion: reduce) {
     h1 span, .lead, .cta, .side {
       animation: none;
       opacity: 1;
       transform: none;
+      filter: none;
     }
     .pulse::after {
       animation: none;
@@ -189,32 +212,28 @@ const { t, lang } = Astro.props;
   @media (max-width: 960px) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 40px;
+      gap: 12px;
+      min-height: 0;
+      padding-top: 24px;
+    }
+    .side {
+      max-width: 560px;
+      width: 100%;
+      margin-inline: auto;
     }
     .stats {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .stat:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .stat:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 520px) {
-    .hero {
-      padding-top: 32px;
+    .stat {
+      padding: 20px 18px;
     }
     .stat dt {
-      font-size: 26px;
+      font-size: 30px;
     }
-    .stat,
-    .stat + .stat {
-      padding: 20px 14px 20px 0;
-    }
-    .stat:nth-child(even) {
-      padding-left: 14px;
+    .stats {
+      gap: 10px;
     }
   }
 </style>

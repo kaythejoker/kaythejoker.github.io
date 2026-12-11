@@ -64,15 +64,16 @@ const p = t.projects;
     gap: 20px;
   }
   .proj {
-    padding: 26px;
+    padding: 28px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    transition-property: opacity, transform, border-color;
   }
   @media (hover: hover) and (pointer: fine) {
-    .proj:hover {
-      border-color: var(--line-2);
+    .js .proj.reveal.in:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px rgba(47, 60, 200, 0.35);
+      transition: transform 300ms var(--ease-out), box-shadow 300ms ease;
     }
   }
   .top {

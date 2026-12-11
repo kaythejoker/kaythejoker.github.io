@@ -1,0 +1,81 @@
+---
+import type { Content } from '../data/content';
+import AgentTrace from './AgentTrace.astro';
+interface Props { t: Content }
+const { t } = Astro.props;
+const tr = t.trace;
+---
+
+<section id="agent" class="alt">
+  <div class="wrap cols">
+    <div class="text">
+      <div class="section-head reveal">
+        <span class="eyebrow">{tr.eyebrow}</span>
+        <h2>{tr.title}</h2>
+        <p>{tr.lead}</p>
+      </div>
+      <ol class="points">
+        {
+          tr.points.map((p, i) => (
+            <li class="reveal" style={`transition-delay:${i * 70}ms`}>
+              <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <b>{p.k}</b>
+                <span>{p.v}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="reveal">
+      <AgentTrace t={t} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 64px;
+    align-items: center;
+  }
+  .section-head {
+    margin-bottom: 32px;
+  }
+  .points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .points li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .n {
+    font-size: 12.5px;
+    color: var(--accent);
+    padding-top: 3px;
+  }
+  .points b {
+    display: block;
+    font-weight: 600;
+    font-size: 16.5px;
+  }
+  .points span {
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  @media (max-width: 960px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+  }
+</style>

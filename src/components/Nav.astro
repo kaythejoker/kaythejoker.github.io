@@ -7,14 +7,14 @@ const { t } = Astro.props;
 <header class="nav">
   <div class="wrap row">
     <a href="#top" class="brand" aria-label="Kayky Almeida">
-      <span class="dot" aria-hidden="true"></span>
+      <span class="mark" aria-hidden="true">K</span>
       <span>Kayky Almeida</span>
     </a>
     <nav aria-label="Main">
+      <a href="#agent">{t.nav.agent}</a>
       <a href="#work">{t.nav.work}</a>
       <a href="#lab">{t.nav.lab}</a>
       <a href="#projects">{t.nav.projects}</a>
-      <a href="#how">{t.nav.how}</a>
       <a href="#path">{t.nav.path}</a>
     </nav>
     <div class="actions">
@@ -31,7 +31,7 @@ const { t } = Astro.props;
   const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   btn?.addEventListener('click', () => {
     const root = document.documentElement;
-    const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const current = root.dataset.theme ?? 'light';
     const next = current === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
@@ -51,13 +51,13 @@ const { t } = Astro.props;
     transition: background-color 200ms ease, border-color 200ms ease;
   }
   .nav:global(.scrolled) {
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
     backdrop-filter: saturate(1.4) blur(12px);
     -webkit-backdrop-filter: saturate(1.4) blur(12px);
     border-bottom-color: var(--line);
   }
   .row {
-    height: 64px;
+    height: 72px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -68,20 +68,27 @@ const { t } = Astro.props;
     align-items: center;
     gap: 10px;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 17px;
+    letter-spacing: -0.02em;
     text-decoration: none;
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+  .mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--grad);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: var(--glow);
   }
   nav {
     display: flex;
-    gap: 26px;
-    font-size: 14.5px;
+    gap: 30px;
+    font-size: 15px;
+    font-weight: 500;
     color: var(--ink-2);
   }
   nav a {
@@ -97,14 +104,15 @@ const { t } = Astro.props;
   }
   .lang,
   .theme {
-    height: 34px;
-    min-width: 34px;
+    height: 38px;
+    min-width: 38px;
     padding: 0 10px;
     display: inline-grid;
     place-items: center;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: transparent;
+    border-radius: 10px;
+    border: 0;
+    box-shadow: var(--ring);
+    background: var(--card);
     color: var(--ink-2);
     font-size: 12.5px;
     text-decoration: none;
@@ -121,14 +129,14 @@ const { t } = Astro.props;
   @media (hover: hover) and (pointer: fine) {
     .lang:hover,
     .theme:hover {
-      border-color: var(--ink-2);
-      color: var(--ink);
+      color: var(--accent);
     }
   }
   .small {
-    height: 34px;
-    padding: 0 14px;
+    height: 38px;
+    padding: 0 16px;
     font-size: 14px;
+    border-radius: 10px;
   }
   @media (max-width: 900px) {
     nav {
